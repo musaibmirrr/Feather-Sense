@@ -6,6 +6,7 @@ import AnalysisResults from '@/components/AnalysisResults';
 import AnalyzingOverlay from '@/components/AnalyzingOverlay';
 import Header from '@/components/Header';
 import HistoryPanel from '@/components/HistoryPanel';
+import ContextWizard, { type WizardAnswers } from '@/components/ContextWizard';
 import { useHistory, type HistoryEntry } from '@/context/HistoryContext';
 
 export type AnalysisData = {
@@ -42,6 +43,7 @@ export default function HomePage() {
   const [analysis, setAnalysis] = useState<AnalysisData | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [historyOpen, setHistoryOpen] = useState(false);
+  const [showWizard, setShowWizard] = useState(false);
 
   const { addEntry } = useHistory();
 
@@ -55,11 +57,13 @@ export default function HomePage() {
       const base64 = result.split(',')[1];
       setImageBase64(base64);
       setImageMime(file.type || 'image/jpeg');
+      // Show the wizard after image is loaded
+      setShowWizard(true);
     };
     reader.readAsDataURL(file);
   }, []);
 
-  const handleAnalyze = async () => {
+  const handleAnalyze = async (wizardAnswers?: WizardAnswers) => {
     if (!imageBase64) return;
     setAnalyzing(true);
     setError(null);
@@ -67,12 +71,11 @@ export default function HomePage() {
       const res = await fetch('/api/analyze', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ imageBase64, mimeType: imageMime }),
+        body: JSON.stringify({ imageBase64, mimeType: imageMime, wizardAnswers }),
       });
       const data = await res.json();
       if (data.error) throw new Error(data.error);
       setAnalysis(data.analysis);
-      // Save to history
       if (data.analysis.isChicken && imagePreview) {
         addEntry(imagePreview, data.analysis);
       }
@@ -83,11 +86,22 @@ export default function HomePage() {
     }
   };
 
+  const handleWizardComplete = (answers: WizardAnswers) => {
+    setShowWizard(false);
+    handleAnalyze(answers);
+  };
+
+  const handleWizardSkip = () => {
+    setShowWizard(false);
+    handleAnalyze();
+  };
+
   const handleReset = () => {
     setImagePreview(null);
     setImageBase64(null);
     setAnalysis(null);
     setError(null);
+    setShowWizard(false);
   };
 
   const handleSelectHistoryEntry = (entry: HistoryEntry) => {
@@ -111,7 +125,7 @@ export default function HomePage() {
               <UploadZone
                 imagePreview={imagePreview}
                 onImageSelected={handleImageSelected}
-                onAnalyze={handleAnalyze}
+                onAnalyze={() => setShowWizard(true)}
                 onReset={handleReset}
                 analyzing={analyzing}
                 error={error}
@@ -128,6 +142,15 @@ export default function HomePage() {
       </div>
 
       {analyzing && <AnalyzingOverlay />}
+
+      {/* Context Wizard Modal */}
+      {showWizard && imagePreview && (
+        <ContextWizard
+          imagePreview={imagePreview}
+          onComplete={handleWizardComplete}
+          onSkip={handleWizardSkip}
+        />
+      )}
 
       <HistoryPanel
         open={historyOpen}

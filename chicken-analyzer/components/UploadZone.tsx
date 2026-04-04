@@ -138,14 +138,14 @@ export default function UploadZone({ imagePreview, onImageSelected, onAnalyze, o
                 </div>
 
                 <h3 className="font-syne font-800 text-xl mb-3 text-primary">
-                  AI Analysis Ready
+                  Image Ready
                 </h3>
-                <p className="text-sm mb-6 text-muted-foreground leading-relaxed">
-                  Our vision model will analyze the image and provide detailed insights about your chicken.
+                <p className="text-sm mb-5 text-muted-foreground leading-relaxed">
+                  Answer a few quick questions to help the AI analyze more accurately — or skip straight to analysis.
                 </p>
 
                 {/* What we'll analyze */}
-                <div className="space-y-2.5 mb-6">
+                <div className="space-y-2 mb-5">
                   {[
                     { icon: '⚧', label: 'Sex Determination', color: '#ff6b8a' },
                     { icon: '🧬', label: 'Breed Identification', color: '#f5a623' },
@@ -167,7 +167,7 @@ export default function UploadZone({ imagePreview, onImageSelected, onAnalyze, o
                   className="w-full flex items-center justify-center gap-2 py-6 rounded-xl font-syne font-bold text-sm bg-gradient-to-br from-[#f5a623] to-[#c47d10] text-[#0a0c0f] shadow-[0_4px_20px_rgba(245,166,35,0.3)] hover:opacity-90 active:scale-[0.98] transition-all tracking-wider disabled:opacity-50"
                 >
                   <Zap size={16} fill="currentColor" />
-                  RUN ANALYSIS
+                  START WIZARD
                 </Button>
               </CardContent>
             </Card>

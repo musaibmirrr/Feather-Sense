@@ -1,12 +1,53 @@
 import { NextRequest, NextResponse } from 'next/server';
 
+type WizardAnswers = {
+  ageRange?: string;
+  breed?: string;
+  crowing?: string;
+  matingTarget?: string;
+  flockDominance?: string;
+  eggsLaid?: string;
+  broodiness?: string;
+};
+
+function buildContextBlock(answers?: WizardAnswers): string {
+  if (!answers) return '';
+
+  const lines: string[] = [];
+
+  if (answers.ageRange && answers.ageRange !== 'Unknown') {
+    lines.push(`- Owner-reported age: ${answers.ageRange}`);
+  }
+  if (answers.breed && answers.breed.trim() && answers.breed !== 'Not provided') {
+    lines.push(`- Owner-reported breed: ${answers.breed}`);
+  }
+  if (answers.crowing && answers.crowing !== 'Unknown') {
+    lines.push(`- Does it crow? ${answers.crowing}`);
+  }
+  if (answers.matingTarget && answers.matingTarget !== 'Unknown') {
+    lines.push(`- Mating behavior in flock: ${answers.matingTarget}`);
+  }
+  if (answers.eggsLaid && answers.eggsLaid !== 'Unknown') {
+    lines.push(`- Has it laid eggs? ${answers.eggsLaid}`);
+  }
+  if (answers.broodiness && answers.broodiness !== 'Unknown') {
+    lines.push(`- Has it gone broody (sat on eggs)? ${answers.broodiness}`);
+  }
+
+  if (lines.length === 0) return '';
+
+  return `\n\nOWNER-PROVIDED CONTEXT (treat as high-confidence ground truth for sex/age determination):\n${lines.join('\n')}\n\nIMPORTANT: When the owner-provided context contains definitive indicators (e.g. "lays eggs" → Female, "crows" → Male, "roosters mount it" → Female), you MUST align your sex determination with these facts. Adjust your visual reasoning accordingly — do not contradict clear behavioral ground truth with visual guesses alone.\n`;
+}
+
 export async function POST(request: NextRequest) {
   try {
-    const { imageBase64, mimeType } = await request.json();
+    const { imageBase64, mimeType, wizardAnswers } = await request.json();
 
     if (!imageBase64) {
       return NextResponse.json({ error: 'No image provided' }, { status: 400 });
     }
+
+    const contextBlock = buildContextBlock(wizardAnswers);
 
     const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
       method: 'POST',
@@ -65,7 +106,7 @@ export async function POST(request: NextRequest) {
   "summary": "2-3 sentence professional summary of the chicken"
 }
 
-Be precise, clinically accurate, and base all assessments strictly on what is visible in the image.`,
+Be precise, clinically accurate, and base all assessments strictly on what is visible in the image.${contextBlock}`,
               },
               {
                 type: 'image_url',
