@@ -2,6 +2,10 @@
 
 import { X, Trash2, Clock, ChevronRight } from 'lucide-react';
 import { useHistory, type HistoryEntry } from '@/context/HistoryContext';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Card, CardContent } from '@/components/ui/card';
+import { Progress, ProgressTrack, ProgressIndicator } from '@/components/ui/progress';
 
 type Props = {
   open: boolean;
@@ -32,53 +36,44 @@ export default function HistoryPanel({ open, onClose, onSelectEntry }: Props) {
       {/* Backdrop */}
       {open && (
         <div
-          className="fixed inset-0 z-40"
-          style={{ background: 'rgba(10,12,15,0.6)', backdropFilter: 'blur(4px)' }}
+          className="fixed inset-0 z-40 bg-[#0a0c0f]/60 backdrop-blur-sm"
           onClick={onClose}
         />
       )}
 
       {/* Drawer */}
       <div
-        className="fixed top-0 right-0 h-full z-50 flex flex-col"
-        style={{
-          width: '360px',
-          background: 'var(--bg-secondary)',
-          borderLeft: '1px solid var(--border-accent)',
-          transform: open ? 'translateX(0)' : 'translateX(100%)',
-          transition: 'transform 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94)',
-          boxShadow: open ? '-20px 0 60px rgba(0,0,0,0.5)' : 'none',
-        }}
+        className="fixed top-0 right-0 h-full z-50 flex flex-col w-[360px] bg-secondary border-l border-border transition-transform duration-300 ease-out shadow-2xl"
+        style={{ transform: open ? 'translateX(0)' : 'translateX(100%)' }}
       >
         {/* Header */}
-        <div className="flex items-center justify-between px-5 py-4" style={{ borderBottom: '1px solid var(--border)' }}>
+        <div className="flex items-center justify-between px-5 py-4 border-b border-border bg-secondary/50">
           <div className="flex items-center gap-2">
-            <Clock size={14} style={{ color: 'var(--accent-amber)' }} />
-            <span className="font-syne font-700 text-sm" style={{ color: 'var(--text-primary)', fontWeight: 700 }}>
+            <Clock size={14} className="text-[#f5a623]" />
+            <span className="font-syne font-700 text-sm text-primary">
               Analysis History
             </span>
             {history.length > 0 && (
-              <span className="text-xs px-2 py-0.5 rounded-full font-semibold"
-                style={{ background: 'rgba(245,166,35,0.15)', color: 'var(--accent-amber)', fontFamily: 'Syne, sans-serif' }}>
+              <Badge variant="outline" className="bg-[#f5a623]/15 text-[#f5a623] border-[#f5a623]/30 px-2 py-0.5 rounded-full font-syne font-semibold">
                 {history.length}
-              </span>
+              </Badge>
             )}
           </div>
           <div className="flex items-center gap-2">
             {history.length > 0 && (
-              <button
+              <Button
+                variant="outline"
+                size="sm"
                 onClick={clearHistory}
-                className="text-xs px-2.5 py-1 rounded-lg flex items-center gap-1.5 transition-all hover:opacity-80"
-                style={{ color: 'var(--accent-rose)', background: 'rgba(255,107,138,0.08)', border: '1px solid rgba(255,107,138,0.2)' }}
+                className="h-7 text-xs flex items-center gap-1.5 text-[#ff6b8a] bg-[#ff6b8a]/10 border-[#ff6b8a]/20 hover:bg-[#ff6b8a]/20 hover:text-[#ff6b8a]"
               >
                 <Trash2 size={11} />
                 Clear all
-              </button>
+              </Button>
             )}
-            <button onClick={onClose} className="p-1.5 rounded-lg transition-all hover:opacity-70"
-              style={{ color: 'var(--text-muted)', background: 'var(--bg-elevated)' }}>
+            <Button variant="ghost" size="icon" onClick={onClose} className="h-7 w-7 text-muted-foreground hover:bg-muted">
               <X size={14} />
-            </button>
+            </Button>
           </div>
         </div>
 
@@ -87,71 +82,75 @@ export default function HistoryPanel({ open, onClose, onSelectEntry }: Props) {
           {history.length === 0 ? (
             <div className="flex flex-col items-center justify-center h-48 text-center">
               <div className="text-4xl mb-3 opacity-30">🐔</div>
-              <p className="text-sm" style={{ color: 'var(--text-muted)' }}>No analyses yet</p>
-              <p className="text-xs mt-1" style={{ color: 'var(--text-muted)' }}>Completed analyses will appear here</p>
+              <p className="text-sm text-muted-foreground">No analyses yet</p>
+              <p className="text-xs mt-1 text-muted-foreground">Completed analyses will appear here</p>
             </div>
           ) : (
             history.map((entry) => {
               const hc = healthColor(entry.analysis.healthStatus.score);
               return (
-                <div
+                <Card
                   key={entry.id}
-                  className="rounded-xl overflow-hidden cursor-pointer transition-all hover:scale-[1.01] group"
-                  style={{ background: 'var(--bg-card)', border: '1px solid var(--border)' }}
+                  className="overflow-hidden cursor-pointer transition-all hover:scale-[1.01] group border-border bg-card"
                   onClick={() => { onSelectEntry(entry); onClose(); }}
                 >
-                  <div className="flex gap-3 p-3">
-                    {/* Thumbnail */}
-                    <div className="flex-shrink-0 w-16 h-16 rounded-lg overflow-hidden"
-                      style={{ border: '1px solid var(--border)' }}>
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={entry.imagePreview} alt="Chicken" className="w-full h-full object-cover" />
-                    </div>
-
-                    {/* Info */}
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-start justify-between mb-1">
-                        <div>
-                          <p className="font-syne font-700 text-sm truncate" style={{ color: 'var(--text-primary)', fontWeight: 700 }}>
-                            {entry.analysis.breed.value}
-                          </p>
-                          <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
-                            {entry.analysis.sex.value} · {entry.analysis.age.stage}
-                          </p>
-                        </div>
-                        <ChevronRight size={14} className="flex-shrink-0 mt-0.5 opacity-0 group-hover:opacity-60 transition-opacity"
-                          style={{ color: 'var(--text-muted)' }} />
+                  <CardContent className="p-0">
+                    <div className="flex gap-3 p-3">
+                      {/* Thumbnail */}
+                      <div className="flex-shrink-0 w-16 h-16 rounded-lg overflow-hidden border border-border">
+                        <img src={entry.imagePreview} alt="Chicken" className="w-full h-full object-cover" />
                       </div>
 
-                      {/* Health bar */}
-                      <div className="flex items-center gap-2 mt-2">
-                        <div className="flex-1 h-1 rounded-full overflow-hidden" style={{ background: 'var(--border)' }}>
-                          <div className="h-full rounded-full" style={{ width: `${entry.analysis.healthStatus.score}%`, background: hc }} />
+                      {/* Info */}
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-start justify-between mb-1">
+                          <div>
+                            <p className="font-syne font-700 text-sm truncate text-primary">
+                              {entry.analysis.breed.value}
+                            </p>
+                            <p className="text-xs text-muted-foreground">
+                              {entry.analysis.sex.value} · {entry.analysis.age.stage}
+                            </p>
+                          </div>
+                          <ChevronRight size={14} className="flex-shrink-0 mt-0.5 opacity-0 group-hover:opacity-60 transition-opacity text-muted-foreground" />
                         </div>
-                        <span className="text-xs font-bold flex-shrink-0" style={{ color: hc, fontFamily: 'Syne, sans-serif' }}>
-                          {entry.analysis.healthStatus.score}
-                        </span>
+
+                        {/* Health bar */}
+                        <div className="flex items-center gap-2 mt-2">
+                           <Progress value={entry.analysis.healthStatus.score} className="h-1 flex-1">
+                             <ProgressTrack className="bg-border h-1 rounded-full overflow-hidden w-full relative">
+                                <ProgressIndicator
+                                  className="h-full rounded-full"
+                                  style={{ background: hc, width: `${entry.analysis.healthStatus.score}%` }}
+                                />
+                             </ProgressTrack>
+                           </Progress>
+                          <span className="text-xs font-bold flex-shrink-0 font-syne" style={{ color: hc }}>
+                            {entry.analysis.healthStatus.score}
+                          </span>
+                        </div>
                       </div>
                     </div>
-                  </div>
 
-                  {/* Footer */}
-                  <div className="flex items-center justify-between px-3 py-2" style={{ borderTop: '1px solid var(--border)', background: 'rgba(0,0,0,0.2)' }}>
-                    <span className="text-xs" style={{ color: 'var(--text-muted)' }}>{timeAgo(entry.timestamp)}</span>
-                    <div className="flex items-center gap-2">
-                      <span className="text-xs px-2 py-0.5 rounded-full"
-                        style={{ background: 'rgba(0,212,180,0.08)', color: 'var(--accent-teal)', border: '1px solid rgba(0,212,180,0.2)' }}>
-                        {entry.analysis.healthStatus.overall}
-                      </span>
-                      <button
-                        onClick={(e) => { e.stopPropagation(); removeEntry(entry.id); }}
-                        className="p-1 rounded transition-all opacity-0 group-hover:opacity-60 hover:!opacity-100"
-                        style={{ color: 'var(--accent-rose)' }}>
-                        <X size={11} />
-                      </button>
+                    {/* Footer */}
+                    <div className="flex items-center justify-between px-3 py-2 border-t border-border bg-black/20">
+                      <span className="text-xs text-muted-foreground">{timeAgo(entry.timestamp)}</span>
+                      <div className="flex items-center gap-2">
+                        <Badge variant="outline" className="text-xs px-2 py-0.5 rounded-full bg-[#00d4b4]/10 text-[#00d4b4] border-[#00d4b4]/20 uppercase">
+                          {entry.analysis.healthStatus.overall}
+                        </Badge>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          onClick={(e) => { e.stopPropagation(); removeEntry(entry.id); }}
+                          className="h-6 w-6 opacity-0 group-hover:opacity-60 hover:!opacity-100 text-[#ff6b8a] hover:bg-transparent hover:text-[#ff6b8a]"
+                        >
+                          <X size={11} />
+                        </Button>
+                      </div>
                     </div>
-                  </div>
-                </div>
+                  </CardContent>
+                </Card>
               );
             })
           )}
@@ -159,8 +158,8 @@ export default function HistoryPanel({ open, onClose, onSelectEntry }: Props) {
 
         {/* Footer hint */}
         {history.length > 0 && (
-          <div className="px-5 py-3" style={{ borderTop: '1px solid var(--border)' }}>
-            <p className="text-xs text-center" style={{ color: 'var(--text-muted)' }}>
+          <div className="px-5 py-3 border-t border-border bg-secondary/50">
+            <p className="text-xs text-center text-muted-foreground">
               Click any entry to view its full report
             </p>
           </div>

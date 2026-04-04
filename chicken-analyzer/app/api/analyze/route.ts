@@ -8,28 +8,19 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'No image provided' }, { status: 400 });
     }
 
-    const response = await fetch('https://api.anthropic.com/v1/messages', {
+    const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'x-api-key': process.env.ANTHROPIC_API_KEY || '',
-        'anthropic-version': '2023-06-01',
+        'Authorization': `Bearer ${process.env.GROQ_API_KEY || ''}`,
       },
       body: JSON.stringify({
-        model: 'claude-haiku-4-5-20251001',
+        model: 'llama-3.2-90b-vision-preview',
         max_tokens: 1024,
         messages: [
           {
             role: 'user',
             content: [
-              {
-                type: 'image',
-                source: {
-                  type: 'base64',
-                  media_type: mimeType || 'image/jpeg',
-                  data: imageBase64,
-                },
-              },
               {
                 type: 'text',
                 text: `You are an expert poultry analyst and veterinarian. Analyze this chicken image thoroughly and return ONLY a JSON object (no markdown, no extra text) with the following structure:
@@ -76,20 +67,27 @@ export async function POST(request: NextRequest) {
 
 Be precise, clinically accurate, and base all assessments strictly on what is visible in the image.`,
               },
+              {
+                type: 'image_url',
+                image_url: {
+                  url: `data:${mimeType || 'image/jpeg'};base64,${imageBase64}`,
+                },
+              },
             ],
           },
         ],
+        temperature: 0.2,
       }),
     });
 
     if (!response.ok) {
       const error = await response.text();
-      console.error('Anthropic API error:', error);
+      console.error('Groq API error:', error);
       return NextResponse.json({ error: 'Analysis failed' }, { status: 500 });
     }
 
     const data = await response.json();
-    const content = data.content[0]?.text || '';
+    const content = data.choices[0]?.message?.content || '';
 
     // Parse the JSON response
     let analysis;
