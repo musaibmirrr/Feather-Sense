@@ -7,6 +7,8 @@ import AnalyzingOverlay from '@/components/AnalyzingOverlay';
 import Header from '@/components/Header';
 import HistoryPanel from '@/components/HistoryPanel';
 import ContextWizard, { type WizardAnswers } from '@/components/ContextWizard';
+import FlockMode from '@/components/FlockMode';
+import OnboardingTour from '@/components/OnboardingTour';
 import { useHistory, type HistoryEntry } from '@/context/HistoryContext';
 
 export type AnalysisData = {
@@ -44,6 +46,7 @@ export default function HomePage() {
   const [error, setError] = useState<string | null>(null);
   const [historyOpen, setHistoryOpen] = useState(false);
   const [showWizard, setShowWizard] = useState(false);
+  const [showFlock, setShowFlock] = useState(false);
 
   const { addEntry } = useHistory();
 
@@ -57,7 +60,6 @@ export default function HomePage() {
       const base64 = result.split(',')[1];
       setImageBase64(base64);
       setImageMime(file.type || 'image/jpeg');
-      // Show the wizard after image is loaded
       setShowWizard(true);
     };
     reader.readAsDataURL(file);
@@ -118,7 +120,10 @@ export default function HomePage() {
         style={{ background: 'radial-gradient(circle, rgba(0,212,180,0.05) 0%, transparent 70%)', filter: 'blur(40px)' }} />
 
       <div className="relative z-10 max-w-6xl mx-auto px-4 pb-20">
-        <Header onOpenHistory={() => setHistoryOpen(true)} />
+        <Header
+          onOpenHistory={() => setHistoryOpen(true)}
+          onOpenFlock={() => setShowFlock(true)}
+        />
         <main>
           {!analysis ? (
             <div className="fade-in-up" style={{ animationDelay: '0.2s' }}>
@@ -151,6 +156,12 @@ export default function HomePage() {
           onSkip={handleWizardSkip}
         />
       )}
+
+      {/* Flock Mode Modal */}
+      {showFlock && <FlockMode onClose={() => setShowFlock(false)} />}
+
+      {/* Onboarding Tour */}
+      <OnboardingTour />
 
       <HistoryPanel
         open={historyOpen}

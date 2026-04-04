@@ -1,16 +1,19 @@
 'use client';
 
-import { Clock } from 'lucide-react';
+import { Clock, Sun, Moon, Bird } from 'lucide-react';
 import { useHistory } from '@/context/HistoryContext';
+import { useTheme } from '@/context/ThemeContext';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 
 type Props = {
   onOpenHistory: () => void;
+  onOpenFlock: () => void;
 };
 
-export default function Header({ onOpenHistory }: Props) {
+export default function Header({ onOpenHistory, onOpenFlock }: Props) {
   const { history } = useHistory();
+  const { theme, toggleTheme } = useTheme();
 
   return (
     <header className="pt-10 pb-8 border-b border-border mb-6">
@@ -39,7 +42,7 @@ export default function Header({ onOpenHistory }: Props) {
         </div>
 
         {/* Right controls */}
-        <div className="flex items-center gap-2 mt-2 flex-shrink-0">
+        <div className="flex items-center gap-2 mt-2 flex-shrink-0 flex-wrap justify-end">
           <div className="hidden sm:flex items-center gap-2">
             <Badge variant="outline" className="flex items-center gap-2 bg-[#00d4b4]/10 text-[#00d4b4] border-[#00d4b4]/20 py-1.5 px-3">
               <span className="w-1.5 h-1.5 rounded-full bg-[#00d4b4]" />
@@ -49,6 +52,28 @@ export default function Header({ onOpenHistory }: Props) {
               Precision Mode
             </Badge>
           </div>
+
+          {/* Flock Mode button */}
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={onOpenFlock}
+            className="flex items-center gap-2 text-[#00d4b4] bg-card border-[#00d4b4]/20 hover:bg-[#00d4b4]/10 hover:border-[#00d4b4]/40"
+          >
+            <Bird size={13} />
+            <span className="hidden sm:inline">Flock Mode</span>
+          </Button>
+
+          {/* Dark/Light toggle */}
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={toggleTheme}
+            className="flex items-center gap-2 text-muted-foreground bg-card border-border hover:bg-muted"
+            title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+          >
+            {theme === 'dark' ? <Sun size={13} /> : <Moon size={13} />}
+          </Button>
 
           {/* History button */}
           <Button

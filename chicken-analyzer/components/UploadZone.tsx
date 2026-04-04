@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useRef, useCallback } from 'react';
-import { Upload, X, Zap, Image as ImageIcon, AlertCircle } from 'lucide-react';
+import { Upload, X, Zap, Image as ImageIcon, AlertCircle, Camera } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -18,6 +18,7 @@ type Props = {
 export default function UploadZone({ imagePreview, onImageSelected, onAnalyze, onReset, analyzing, error }: Props) {
   const [isDragging, setIsDragging] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+  const cameraRef = useRef<HTMLInputElement>(null);
 
   const handleDrop = useCallback((e: React.DragEvent) => {
     e.preventDefault();
@@ -47,6 +48,7 @@ export default function UploadZone({ imagePreview, onImageSelected, onAnalyze, o
             onDrop={handleDrop}
           >
             <input ref={inputRef} type="file" accept="image/*" className="hidden" onChange={handleFileChange} />
+            <input ref={cameraRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={handleFileChange} />
 
             <CardContent className="flex flex-col items-center justify-center h-full py-16 px-8">
               {/* Icon */}
@@ -66,10 +68,19 @@ export default function UploadZone({ imagePreview, onImageSelected, onAnalyze, o
                 Drag & drop or click to browse. Supports JPG, PNG, WEBP, GIF. For best results, use a clear, well-lit photo.
               </p>
 
-              <Badge variant="outline" className="flex items-center gap-2 px-5 py-2.5 text-sm font-semibold bg-gradient-to-br from-[#f5a623]/15 to-[#f5a623]/5 border-[#f5a623]/40 text-[#f5a623]">
-                <ImageIcon size={16} />
-                Choose Image
-              </Badge>
+              <div className="flex items-center gap-3 flex-wrap justify-center">
+                <Badge variant="outline" className="flex items-center gap-2 px-5 py-2.5 text-sm font-semibold bg-gradient-to-br from-[#f5a623]/15 to-[#f5a623]/5 border-[#f5a623]/40 text-[#f5a623]">
+                  <ImageIcon size={16} />
+                  Choose Image
+                </Badge>
+                <Badge
+                  variant="outline"
+                  className="flex items-center gap-2 px-4 py-2.5 text-sm font-semibold bg-[#00d4b4]/10 border-[#00d4b4]/40 text-[#00d4b4] cursor-pointer"
+                  onClick={(e) => { e.stopPropagation(); cameraRef.current?.click(); }}>
+                  <Camera size={15} />
+                  Take Photo
+                </Badge>
+              </div>
 
               {/* Tips */}
               <div className="mt-8 grid grid-cols-3 gap-4 w-full max-w-lg">

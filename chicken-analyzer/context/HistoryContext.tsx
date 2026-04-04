@@ -8,6 +8,7 @@ export type HistoryEntry = {
   timestamp: Date;
   imagePreview: string;
   analysis: AnalysisData;
+  note?: string;
 };
 
 type HistoryContextType = {
@@ -15,6 +16,7 @@ type HistoryContextType = {
   addEntry: (imagePreview: string, analysis: AnalysisData) => HistoryEntry;
   clearHistory: () => void;
   removeEntry: (id: string) => void;
+  updateNote: (id: string, note: string) => void;
 };
 
 const HistoryContext = createContext<HistoryContextType | null>(null);
@@ -35,9 +37,12 @@ export function HistoryProvider({ children }: { children: ReactNode }) {
 
   const clearHistory = useCallback(() => setHistory([]), []);
   const removeEntry = useCallback((id: string) => setHistory(prev => prev.filter(e => e.id !== id)), []);
+  const updateNote = useCallback((id: string, note: string) => {
+    setHistory(prev => prev.map(e => e.id === id ? { ...e, note } : e));
+  }, []);
 
   return (
-    <HistoryContext.Provider value={{ history, addEntry, clearHistory, removeEntry }}>
+    <HistoryContext.Provider value={{ history, addEntry, clearHistory, removeEntry, updateNote }}>
       {children}
     </HistoryContext.Provider>
   );

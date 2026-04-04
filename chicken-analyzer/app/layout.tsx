@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { HistoryProvider } from "@/context/HistoryContext";
+import { ThemeProvider } from "@/context/ThemeContext";
 
 export const metadata: Metadata = {
   title: "Feather Sense — AI Poultry Analysis",
@@ -11,7 +12,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className="dark">
       <body>
-        <HistoryProvider>{children}</HistoryProvider>
+        <ThemeProvider>
+          <HistoryProvider>{children}</HistoryProvider>
+        </ThemeProvider>
       </body>
     </html>
   );
