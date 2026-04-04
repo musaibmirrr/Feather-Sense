@@ -7,6 +7,11 @@ import ShareCard from './ShareCard';
 import CompareMode from './CompareMode';
 import type { AnalysisData } from '@/app/page';
 
+import { Card, CardContent } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Progress, ProgressTrack, ProgressIndicator } from '@/components/ui/progress';
+import { Button } from '@/components/ui/button';
+
 type Props = {
   analysis: AnalysisData;
   imagePreview: string;
@@ -43,17 +48,16 @@ export default function AnalysisResults({ analysis, imagePreview, onReset }: Pro
   if (!analysis.isChicken) {
     return (
       <div className="mt-8 fade-in-up">
-        <div className="rounded-2xl p-8 text-center" style={{ background: 'var(--bg-card)', border: '1px solid var(--border)' }}>
+        <Card className="text-center p-8 border-border bg-card">
           <div className="text-5xl mb-4">🤔</div>
-          <h3 className="font-syne text-xl font-800 mb-2" style={{ fontWeight: 800 }}>No Chicken Detected</h3>
-          <p className="text-sm mb-6" style={{ color: 'var(--text-secondary)' }}>
+          <h3 className="font-syne text-xl font-800 mb-2">No Chicken Detected</h3>
+          <p className="text-sm mb-6 text-muted-foreground">
             The image does not appear to contain a chicken. Please upload a clear photo of a chicken for analysis.
           </p>
-          <button onClick={onReset} className="px-6 py-2.5 rounded-xl text-sm font-semibold"
-            style={{ background: 'var(--accent-amber)', color: '#0a0c0f' }}>
+          <Button onClick={onReset} variant="default" className="bg-[#f5a623] text-[#0a0c0f] hover:bg-[#c47d10] font-semibold">
             Try Another Image
-          </button>
-        </div>
+          </Button>
+        </Card>
       </div>
     );
   }
@@ -63,253 +67,282 @@ export default function AnalysisResults({ analysis, imagePreview, onReset }: Pro
       {/* Top action bar */}
       <div className="flex items-center justify-between mb-6 fade-in-up flex-wrap gap-3">
         <div className="flex items-center gap-3">
-          <div className="w-2 h-2 rounded-full" style={{ background: 'var(--accent-teal)' }} />
-          <span className="font-syne font-700 text-sm" style={{ color: 'var(--text-secondary)', letterSpacing: '0.1em', fontWeight: 700 }}>
+          <div className="w-2 h-2 rounded-full bg-[#00d4b4]" />
+          <span className="font-syne font-700 text-sm tracking-widest text-muted-foreground">
             ANALYSIS COMPLETE
           </span>
         </div>
         <div className="flex items-center gap-2">
-          <button
+          <Button
+            variant="outline"
+            size="sm"
             onClick={() => setShowCompare(true)}
-            className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg transition-all hover:opacity-80"
-            style={{ color: 'var(--accent-teal)', background: 'rgba(0,212,180,0.08)', border: '1px solid rgba(0,212,180,0.2)' }}>
+            className="flex items-center gap-1.5 text-xs text-[#00d4b4] border-[#00d4b4]/20 bg-[#00d4b4]/5 hover:bg-[#00d4b4]/10 hover:text-[#00d4b4]"
+          >
             <ArrowLeftRight size={12} />
             Compare
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
             onClick={() => setShowShare(true)}
-            className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg transition-all hover:opacity-80"
-            style={{ color: 'var(--accent-amber)', background: 'rgba(245,166,35,0.08)', border: '1px solid rgba(245,166,35,0.2)' }}>
+            className="flex items-center gap-1.5 text-xs text-[#f5a623] border-[#f5a623]/20 bg-[#f5a623]/5 hover:bg-[#f5a623]/10 hover:text-[#f5a623]"
+          >
             <Share2 size={12} />
             Share
-          </button>
-          <button onClick={onReset}
-            className="flex items-center gap-2 text-xs px-3 py-1.5 rounded-lg transition-all hover:opacity-80"
-            style={{ color: 'var(--text-muted)', background: 'var(--bg-card)', border: '1px solid var(--border)' }}>
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={onReset}
+            className="flex items-center gap-2 text-xs text-muted-foreground bg-card border-border hover:bg-muted"
+          >
             <RotateCcw size={12} />
             New
-          </button>
+          </Button>
         </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 stagger-children">
-
         {/* Column 1: Image + Summary + Physical Traits */}
         <div className="lg:col-span-1 space-y-4 fade-in-up">
           {/* Image */}
-          <div className="rounded-2xl overflow-hidden" style={{ border: '1px solid var(--border)' }}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={imagePreview} alt="Analyzed chicken" className="w-full object-cover" style={{ maxHeight: '260px' }} />
-          </div>
+          <Card className="overflow-hidden border-border bg-card">
+            <img src={imagePreview} alt="Analyzed chicken" className="w-full object-cover max-h-[260px]" />
+          </Card>
 
           {/* Summary */}
-          <div className="rounded-2xl p-5" style={{ background: 'var(--bg-card)', border: '1px solid var(--border)' }}>
-            <div className="flex items-center gap-2 mb-3">
-              <Info size={14} style={{ color: 'var(--accent-blue)' }} />
-              <span className="text-xs font-semibold tracking-widest" style={{ color: 'var(--text-muted)', fontFamily: 'Syne, sans-serif' }}>
-                SUMMARY
-              </span>
-            </div>
-            <p className="text-sm" style={{ color: 'var(--text-secondary)', lineHeight: 1.7 }}>{summary}</p>
-          </div>
+          <Card className="border-border bg-card">
+            <CardContent className="p-5">
+              <div className="flex items-center gap-2 mb-3">
+                <Info size={14} className="text-[#4a90e2]" />
+                <span className="text-xs font-semibold tracking-widest text-muted-foreground font-syne">
+                  SUMMARY
+                </span>
+              </div>
+              <p className="text-sm text-secondary-foreground leading-relaxed">{summary}</p>
+            </CardContent>
+          </Card>
 
           {/* Physical Traits */}
-          <div className="rounded-2xl p-5" style={{ background: 'var(--bg-card)', border: '1px solid var(--border)' }}>
-            <span className="text-xs font-semibold tracking-widest block mb-4" style={{ color: 'var(--text-muted)', fontFamily: 'Syne, sans-serif' }}>
-              PHYSICAL TRAITS
-            </span>
-            <div className="space-y-2.5">
-              {[
-                { label: 'Est. Weight', value: physicalTraits.estimatedWeight },
-                { label: 'Comb Type', value: physicalTraits.combType },
-                { label: 'Plumage', value: physicalTraits.featherColor },
-              ].map(({ label, value }) => (
-                <div key={label} className="flex items-center justify-between py-1.5"
-                  style={{ borderBottom: '1px solid var(--border)' }}>
-                  <span className="text-xs" style={{ color: 'var(--text-muted)' }}>{label}</span>
-                  <span className="text-xs font-medium text-right max-w-[55%]" style={{ color: 'var(--text-secondary)' }}>{value}</span>
-                </div>
-              ))}
-            </div>
-            {physicalTraits.distinctiveFeatures?.length > 0 && (
-              <div className="mt-3">
-                <p className="text-xs mb-2" style={{ color: 'var(--text-muted)' }}>Distinctive Features</p>
-                <div className="flex flex-wrap gap-1.5">
-                  {physicalTraits.distinctiveFeatures.map((f: string) => (
-                    <span key={f} className="tag-pill blue">{f}</span>
-                  ))}
-                </div>
+          <Card className="border-border bg-card">
+            <CardContent className="p-5">
+              <span className="text-xs font-semibold tracking-widest block mb-4 text-muted-foreground font-syne">
+                PHYSICAL TRAITS
+              </span>
+              <div className="space-y-2.5">
+                {[
+                  { label: 'Est. Weight', value: physicalTraits.estimatedWeight },
+                  { label: 'Comb Type', value: physicalTraits.combType },
+                  { label: 'Plumage', value: physicalTraits.featherColor },
+                ].map(({ label, value }) => (
+                  <div key={label} className="flex items-center justify-between py-1.5 border-b border-border">
+                    <span className="text-xs text-muted-foreground">{label}</span>
+                    <span className="text-xs font-medium text-right max-w-[55%] text-secondary-foreground">{value}</span>
+                  </div>
+                ))}
               </div>
-            )}
-          </div>
+              {physicalTraits.distinctiveFeatures?.length > 0 && (
+                <div className="mt-3">
+                  <p className="text-xs mb-2 text-muted-foreground">Distinctive Features</p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {physicalTraits.distinctiveFeatures.map((f: string) => (
+                      <Badge key={f} variant="outline" className="bg-[#4a90e2]/10 text-[#4a90e2] border-[#4a90e2]/25 text-[10px] uppercase font-syne font-semibold tracking-wider px-2.5 py-0.5 rounded-full">
+                        {f}
+                      </Badge>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </CardContent>
+          </Card>
         </div>
 
         {/* Column 2-3: Analysis Cards */}
         <div className="lg:col-span-2 space-y-4">
-
           {/* Top row: Sex + Breed + Age */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 fade-in-up">
             {/* Sex */}
-            <div className="rounded-2xl p-5" style={{ background: 'var(--bg-card)', border: '1px solid var(--border)' }}>
-              <span className="text-xs font-semibold tracking-widest block mb-3" style={{ color: 'var(--text-muted)', fontFamily: 'Syne, sans-serif' }}>
-                SEX
-              </span>
-              <div className="flex items-start justify-between mb-3">
-                <div>
-                  <p className="font-syne font-800 text-2xl" style={{ color: sex.value === 'Male' ? '#4a90e2' : '#ff6b8a', fontWeight: 800 }}>
-                    {sex.value === 'Male' ? '♂' : sex.value === 'Female' ? '♀' : '?'}
-                  </p>
-                  <p className="font-syne font-700 text-sm mt-1" style={{ color: 'var(--text-primary)', fontWeight: 700 }}>{sex.value}</p>
+            <Card className="border-border bg-card">
+              <CardContent className="p-5">
+                <span className="text-xs font-semibold tracking-widest block mb-3 text-muted-foreground font-syne">
+                  SEX
+                </span>
+                <div className="flex items-start justify-between mb-3">
+                  <div>
+                    <p className="font-syne font-800 text-2xl" style={{ color: sex.value === 'Male' ? '#4a90e2' : '#ff6b8a' }}>
+                      {sex.value === 'Male' ? '♂' : sex.value === 'Female' ? '♀' : '?'}
+                    </p>
+                    <p className="font-syne font-700 text-sm mt-1 text-primary">{sex.value}</p>
+                  </div>
+                  <ConfidenceRing value={sex.confidence} color={sex.value === 'Male' ? '#4a90e2' : '#ff6b8a'} size={52} />
                 </div>
-                <ConfidenceRing value={sex.confidence} color={sex.value === 'Male' ? '#4a90e2' : '#ff6b8a'} size={52} />
-              </div>
-              <p className="text-xs" style={{ color: 'var(--text-muted)', lineHeight: 1.5 }}>{sex.reasoning}</p>
-            </div>
+                <p className="text-xs text-muted-foreground leading-relaxed">{sex.reasoning}</p>
+              </CardContent>
+            </Card>
 
             {/* Breed */}
-            <div className="rounded-2xl p-5" style={{ background: 'var(--bg-card)', border: '1px solid var(--border)' }}>
-              <span className="text-xs font-semibold tracking-widest block mb-3" style={{ color: 'var(--text-muted)', fontFamily: 'Syne, sans-serif' }}>
-                BREED
-              </span>
-              <div className="flex items-start justify-between mb-3">
-                <div className="pr-2">
-                  <p className="font-syne font-800 text-sm" style={{ color: 'var(--text-primary)', fontWeight: 800, lineHeight: 1.3 }}>
-                    {breed.value}
-                  </p>
-                </div>
-                <ConfidenceRing value={breed.confidence} color="#f5a623" size={52} />
-              </div>
-              {breed.alternativeBreeds?.length > 0 && (
-                <div className="mt-2">
-                  <p className="text-xs mb-1.5" style={{ color: 'var(--text-muted)' }}>Alternatives</p>
-                  <div className="flex flex-wrap gap-1">
-                    {breed.alternativeBreeds.slice(0, 2).map((b: string) => (
-                      <span key={b} className="tag-pill">{b}</span>
-                    ))}
+            <Card className="border-border bg-card">
+              <CardContent className="p-5">
+                <span className="text-xs font-semibold tracking-widest block mb-3 text-muted-foreground font-syne">
+                  BREED
+                </span>
+                <div className="flex items-start justify-between mb-3">
+                  <div className="pr-2">
+                    <p className="font-syne font-800 text-sm text-primary leading-tight">
+                      {breed.value}
+                    </p>
                   </div>
+                  <ConfidenceRing value={breed.confidence} color="#f5a623" size={52} />
                 </div>
-              )}
-            </div>
+                {breed.alternativeBreeds?.length > 0 && (
+                  <div className="mt-2">
+                    <p className="text-xs mb-1.5 text-muted-foreground">Alternatives</p>
+                    <div className="flex flex-wrap gap-1">
+                      {breed.alternativeBreeds.slice(0, 2).map((b: string) => (
+                        <Badge key={b} variant="outline" className="bg-[#f5a623]/10 text-[#f5a623] border-[#f5a623]/25 text-[10px] uppercase font-syne font-semibold tracking-wider px-2.5 py-0.5 rounded-full">
+                          {b}
+                        </Badge>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
 
             {/* Age */}
-            <div className="rounded-2xl p-5" style={{ background: 'var(--bg-card)', border: '1px solid var(--border)' }}>
-              <span className="text-xs font-semibold tracking-widest block mb-3" style={{ color: 'var(--text-muted)', fontFamily: 'Syne, sans-serif' }}>
-                AGE
-              </span>
-              <div className="flex items-start justify-between mb-3">
-                <div>
-                  <p className="font-syne font-800 text-xs" style={{ color: 'var(--text-primary)', fontWeight: 800 }}>{age.value}</p>
-                  <span className="tag-pill teal mt-2 inline-block">{age.stage}</span>
+            <Card className="border-border bg-card">
+              <CardContent className="p-5">
+                <span className="text-xs font-semibold tracking-widest block mb-3 text-muted-foreground font-syne">
+                  AGE
+                </span>
+                <div className="flex items-start justify-between mb-3">
+                  <div>
+                    <p className="font-syne font-800 text-xs text-primary">{age.value}</p>
+                    <Badge variant="outline" className="bg-[#00d4b4]/10 text-[#00d4b4] border-[#00d4b4]/25 text-[10px] uppercase font-syne font-semibold tracking-wider px-2.5 py-0.5 rounded-full mt-2 inline-block">
+                      {age.stage}
+                    </Badge>
+                  </div>
+                  <ConfidenceRing value={age.confidence} color="#00d4b4" size={52} />
                 </div>
-                <ConfidenceRing value={age.confidence} color="#00d4b4" size={52} />
-              </div>
-              <p className="text-xs" style={{ color: 'var(--text-muted)', lineHeight: 1.5 }}>{age.reasoning}</p>
-            </div>
+                <p className="text-xs text-muted-foreground leading-relaxed">{age.reasoning}</p>
+              </CardContent>
+            </Card>
           </div>
 
           {/* Health Score */}
-          <div className="rounded-2xl p-6 fade-in-up" style={{ background: 'var(--bg-card)', border: '1px solid var(--border)' }}>
-            <div className="flex items-center justify-between mb-5">
-              <div className="flex items-center gap-2">
-                <ShieldCheck size={16} style={{ color: hColor }} />
-                <span className="font-syne font-700 text-sm" style={{ color: 'var(--text-primary)', fontWeight: 700 }}>
-                  Health Assessment
-                </span>
+          <Card className="border-border bg-card fade-in-up">
+            <CardContent className="p-6">
+              <div className="flex items-center justify-between mb-5">
+                <div className="flex items-center gap-2">
+                  <ShieldCheck size={16} style={{ color: hColor }} />
+                  <span className="font-syne font-700 text-sm text-primary">
+                    Health Assessment
+                  </span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="font-syne font-800 text-2xl" style={{ color: hColor }}>
+                    {healthStatus.score}
+                  </span>
+                  <span className="text-sm text-muted-foreground">/100</span>
+                  <Badge variant="outline" className="ml-2 uppercase font-syne"
+                    style={{
+                      background: `${overallColor(healthStatus.overall)}15`,
+                      borderColor: `${overallColor(healthStatus.overall)}40`,
+                      color: overallColor(healthStatus.overall)
+                    }}>
+                    {healthStatus.overall}
+                  </Badge>
+                </div>
               </div>
-              <div className="flex items-center gap-2">
-                <span className="font-syne font-800 text-2xl" style={{ color: hColor, fontWeight: 800 }}>
-                  {healthStatus.score}
-                </span>
-                <span className="text-sm" style={{ color: 'var(--text-muted)' }}>/100</span>
-                <span className="tag-pill ml-2"
-                  style={{
-                    background: `${overallColor(healthStatus.overall)}15`,
-                    border: `1px solid ${overallColor(healthStatus.overall)}40`,
-                    color: overallColor(healthStatus.overall)
-                  }}>
-                  {healthStatus.overall}
-                </span>
+
+              {/* Health bar */}
+              <div className="h-2 rounded-full mb-5 overflow-hidden relative">
+                <Progress value={healthStatus.score} className="w-full">
+                  <ProgressTrack className="bg-border h-2 rounded-full overflow-hidden w-full relative">
+                     <ProgressIndicator
+                        className="h-full rounded-full transition-all"
+                        style={{
+                          width: `${healthStatus.score}%`,
+                          background: `linear-gradient(90deg, ${hColor}80, ${hColor})`,
+                          boxShadow: `0 0 10px ${hColor}60`,
+                        }}
+                      />
+                  </ProgressTrack>
+                </Progress>
               </div>
-            </div>
 
-            {/* Health bar */}
-            <div className="h-2 rounded-full mb-5 overflow-hidden" style={{ background: 'var(--border)' }}>
-              <div className="h-full rounded-full fill-bar"
-                style={{
-                  '--target-width': `${healthStatus.score}%`,
-                  background: `linear-gradient(90deg, ${hColor}80, ${hColor})`,
-                  boxShadow: `0 0 10px ${hColor}60`,
-                } as React.CSSProperties} />
-            </div>
-
-            {/* 4 indicators */}
-            <div className="grid grid-cols-2 gap-3 mb-5">
-              {Object.entries(healthStatus.indicators).map(([key, ind]) => {
-                const colors = statusColor(ind.status);
-                const icons: Record<string, string> = { plumage: '🪶', eyes: '👁️', comb: '🔴', bodyCondition: '💪' };
-                const labels: Record<string, string> = { plumage: 'Plumage', eyes: 'Eyes', comb: 'Comb', bodyCondition: 'Body Condition' };
-                return (
-                  <div key={key} className="rounded-xl p-3" style={{ background: colors.bg, border: `1px solid ${colors.border}` }}>
-                    <div className="flex items-center gap-2 mb-1">
-                      <span className="text-sm">{icons[key]}</span>
-                      <span className="text-xs font-semibold" style={{ color: colors.text }}>{labels[key]}</span>
+              {/* 4 indicators */}
+              <div className="grid grid-cols-2 gap-3 mb-5">
+                {Object.entries(healthStatus.indicators).map(([key, ind]) => {
+                  const colors = statusColor(ind.status);
+                  const icons: Record<string, string> = { plumage: '🪶', eyes: '👁️', comb: '🔴', bodyCondition: '💪' };
+                  const labels: Record<string, string> = { plumage: 'Plumage', eyes: 'Eyes', comb: 'Comb', bodyCondition: 'Body Condition' };
+                  return (
+                    <div key={key} className="rounded-xl p-3" style={{ background: colors.bg, border: `1px solid ${colors.border}` }}>
+                      <div className="flex items-center gap-2 mb-1">
+                        <span className="text-sm">{icons[key]}</span>
+                        <span className="text-xs font-semibold" style={{ color: colors.text }}>{labels[key]}</span>
+                      </div>
+                      <p className="text-xs text-muted-foreground leading-relaxed">{ind.note}</p>
                     </div>
-                    <p className="text-xs" style={{ color: 'var(--text-muted)', lineHeight: 1.4 }}>{ind.note}</p>
-                  </div>
-                );
-              })}
-            </div>
+                  );
+                })}
+              </div>
 
-            {/* Concerns & Recommendations */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {healthStatus.concerns?.length > 0 && (
-                <div>
-                  <div className="flex items-center gap-1.5 mb-2">
-                    <AlertTriangle size={12} style={{ color: '#fb923c' }} />
-                    <span className="text-xs font-semibold" style={{ color: '#fb923c', fontFamily: 'Syne, sans-serif' }}>CONCERNS</span>
+              {/* Concerns & Recommendations */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {healthStatus.concerns?.length > 0 && (
+                  <div>
+                    <div className="flex items-center gap-1.5 mb-2">
+                      <AlertTriangle size={12} className="text-[#fb923c]" />
+                      <span className="text-xs font-semibold text-[#fb923c] font-syne">CONCERNS</span>
+                    </div>
+                    <div className="space-y-1.5">
+                      {healthStatus.concerns.map((c: string, i: number) => (
+                        <div key={i} className="flex items-start gap-2">
+                          <span className="text-xs mt-0.5 text-[#fb923c]">·</span>
+                          <span className="text-xs text-secondary-foreground leading-relaxed">{c}</span>
+                        </div>
+                      ))}
+                    </div>
                   </div>
-                  <div className="space-y-1.5">
-                    {healthStatus.concerns.map((c: string, i: number) => (
-                      <div key={i} className="flex items-start gap-2">
-                        <span className="text-xs mt-0.5" style={{ color: '#fb923c' }}>·</span>
-                        <span className="text-xs" style={{ color: 'var(--text-secondary)', lineHeight: 1.5 }}>{c}</span>
-                      </div>
-                    ))}
+                )}
+                {healthStatus.recommendations?.length > 0 && (
+                  <div>
+                    <div className="flex items-center gap-1.5 mb-2">
+                      <ShieldCheck size={12} className="text-[#00d4b4]" />
+                      <span className="text-xs font-semibold text-[#00d4b4] font-syne">RECOMMENDATIONS</span>
+                    </div>
+                    <div className="space-y-1.5">
+                      {healthStatus.recommendations.map((r: string, i: number) => (
+                        <div key={i} className="flex items-start gap-2">
+                          <span className="text-xs mt-0.5 text-[#00d4b4]">✓</span>
+                          <span className="text-xs text-secondary-foreground leading-relaxed">{r}</span>
+                        </div>
+                      ))}
+                    </div>
                   </div>
-                </div>
-              )}
-              {healthStatus.recommendations?.length > 0 && (
-                <div>
-                  <div className="flex items-center gap-1.5 mb-2">
-                    <ShieldCheck size={12} style={{ color: 'var(--accent-teal)' }} />
-                    <span className="text-xs font-semibold" style={{ color: 'var(--accent-teal)', fontFamily: 'Syne, sans-serif' }}>RECOMMENDATIONS</span>
-                  </div>
-                  <div className="space-y-1.5">
-                    {healthStatus.recommendations.map((r: string, i: number) => (
-                      <div key={i} className="flex items-start gap-2">
-                        <span className="text-xs mt-0.5" style={{ color: 'var(--accent-teal)' }}>✓</span>
-                        <span className="text-xs" style={{ color: 'var(--text-secondary)', lineHeight: 1.5 }}>{r}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
-          </div>
+                )}
+              </div>
+            </CardContent>
+          </Card>
 
           {/* Breed reasoning */}
-          <div className="rounded-2xl p-5 fade-in-up" style={{ background: 'var(--bg-card)', border: '1px solid var(--border)' }}>
-            <span className="text-xs font-semibold tracking-widest block mb-3" style={{ color: 'var(--text-muted)', fontFamily: 'Syne, sans-serif' }}>
-              BREED ANALYSIS
-            </span>
-            <p className="text-sm" style={{ color: 'var(--text-secondary)', lineHeight: 1.7 }}>{breed.reasoning}</p>
-          </div>
+          <Card className="border-border bg-card fade-in-up">
+            <CardContent className="p-5">
+              <span className="text-xs font-semibold tracking-widest block mb-3 text-muted-foreground font-syne">
+                BREED ANALYSIS
+              </span>
+              <p className="text-sm text-secondary-foreground leading-relaxed">{breed.reasoning}</p>
+            </CardContent>
+          </Card>
         </div>
       </div>
 
       {/* Footer disclaimer */}
-      <div className="mt-6 p-4 rounded-xl text-center fade-in-up" style={{ background: 'rgba(255,255,255,0.02)', border: '1px solid var(--border)' }}>
-        <p className="text-xs" style={{ color: 'var(--text-muted)', lineHeight: 1.6 }}>
+      <div className="mt-6 p-4 rounded-xl text-center fade-in-up border border-border bg-white/5">
+        <p className="text-xs text-muted-foreground leading-relaxed">
           ⚠️ AI analysis is for informational purposes only. For veterinary diagnosis, disease treatment, or breeding decisions, consult a licensed poultry veterinarian.
         </p>
       </div>

@@ -1,8 +1,12 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import { Download, Share2, X, Copy, Check } from 'lucide-react';
+import { Download, Copy, Check, X, Share2 } from 'lucide-react';
 import type { AnalysisData } from '@/app/page';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Progress, ProgressTrack, ProgressIndicator } from '@/components/ui/progress';
 
 type Props = {
   analysis: AnalysisData;
@@ -20,19 +24,11 @@ const healthColor = (score: number) => {
 export default function ShareCard({ analysis, imagePreview, onClose }: Props) {
   const cardRef = useRef<HTMLDivElement>(null);
   const [copied, setCopied] = useState(false);
+
   const hColor = healthColor(analysis.healthStatus.score);
 
   const handleCopySummary = () => {
-    const text = `🐔 PoultryAI Analysis Report
-━━━━━━━━━━━━━━━━━━━━━
-Breed: ${analysis.breed.value} (${analysis.breed.confidence}% confidence)
-Sex: ${analysis.sex.value} (${analysis.sex.confidence}% confidence)
-Age: ${analysis.age.value} — ${analysis.age.stage}
-Health Score: ${analysis.healthStatus.score}/100 (${analysis.healthStatus.overall})
-
-${analysis.summary}
-
-Analyzed with PoultryAI`;
+    const text = `🐔 PoultryAI Analysis\nBreed: ${analysis.breed.value}\nSex: ${analysis.sex.value}\nAge: ${analysis.age.stage}\nHealth Score: ${analysis.healthStatus.score}/100 (${analysis.healthStatus.overall})\n\n${analysis.summary}`;
     navigator.clipboard.writeText(text);
     setCopied(true);
     setTimeout(() => setCopied(false), 2500);
@@ -195,94 +191,94 @@ Analyzed with PoultryAI`;
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4"
-      style={{ background: 'rgba(10,12,15,0.85)', backdropFilter: 'blur(8px)' }}>
-      <div className="w-full max-w-lg rounded-2xl overflow-hidden"
-        style={{ background: 'var(--bg-card)', border: '1px solid var(--border-accent)' }}>
-
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0a0c0f]/85 backdrop-blur-md">
+      <Card className="w-full max-w-lg border-border bg-card shadow-2xl overflow-hidden">
         {/* Header */}
-        <div className="flex items-center justify-between px-5 py-4" style={{ borderBottom: '1px solid var(--border)' }}>
+        <div className="flex items-center justify-between px-5 py-4 border-b border-border bg-card">
           <div className="flex items-center gap-2">
-            <Share2 size={14} style={{ color: 'var(--accent-amber)' }} />
-            <span className="font-syne font-700 text-sm" style={{ fontWeight: 700 }}>Export & Share</span>
+            <Share2 size={14} className="text-[#f5a623]" />
+            <span className="font-syne font-700 text-sm text-primary">Export & Share</span>
           </div>
-          <button onClick={onClose} className="p-1.5 rounded-lg" style={{ color: 'var(--text-muted)', background: 'var(--bg-elevated)' }}>
+          <Button variant="ghost" size="icon" onClick={onClose} className="h-7 w-7 text-muted-foreground hover:bg-muted">
             <X size={14} />
-          </button>
+          </Button>
         </div>
 
         {/* Preview Card */}
-        <div ref={cardRef} className="mx-5 mt-5 rounded-xl overflow-hidden"
-          style={{ background: 'var(--bg-secondary)', border: '1px solid var(--border)' }}>
+        <div ref={cardRef} className="mx-5 mt-5 rounded-xl overflow-hidden border border-border bg-secondary">
           {/* Gradient top bar */}
-          <div className="h-1" style={{ background: 'linear-gradient(90deg, var(--accent-amber), var(--accent-teal))' }} />
+          <div className="h-1 bg-gradient-to-r from-[#f5a623] to-[#00d4b4]" />
 
           <div className="flex gap-4 p-4">
             {/* Image */}
-            <div className="flex-shrink-0 w-24 h-24 rounded-xl overflow-hidden"
-              style={{ border: '1px solid var(--border)' }}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
+            <div className="flex-shrink-0 w-24 h-24 rounded-xl overflow-hidden border border-border">
               <img src={imagePreview} alt="Chicken" className="w-full h-full object-cover" />
             </div>
 
             {/* Info */}
             <div className="flex-1 min-w-0">
-              <p className="text-xs mb-1" style={{ color: 'var(--text-muted)', fontFamily: 'Syne, sans-serif' }}>POULTRYAI REPORT</p>
-              <h3 className="font-syne font-800 text-lg leading-tight mb-2" style={{ fontWeight: 800 }}>
+              <p className="text-xs mb-1 text-muted-foreground font-syne tracking-widest uppercase">POULTRYAI REPORT</p>
+              <h3 className="font-syne font-800 text-lg leading-tight mb-2 text-primary">
                 {analysis.breed.value}
               </h3>
               <div className="flex flex-wrap gap-1.5 mb-3">
-                <span className="tag-pill">{analysis.sex.value}</span>
-                <span className="tag-pill teal">{analysis.age.stage}</span>
-                <span className="tag-pill blue">{analysis.age.value}</span>
+                <Badge variant="outline" className="bg-[#f5a623]/10 text-[#f5a623] border-[#f5a623]/25 uppercase text-[10px] font-syne font-semibold">{analysis.sex.value}</Badge>
+                <Badge variant="outline" className="bg-[#00d4b4]/10 text-[#00d4b4] border-[#00d4b4]/25 uppercase text-[10px] font-syne font-semibold">{analysis.age.stage}</Badge>
+                <Badge variant="outline" className="bg-[#4a90e2]/10 text-[#4a90e2] border-[#4a90e2]/25 uppercase text-[10px] font-syne font-semibold">{analysis.age.value}</Badge>
               </div>
               {/* Health */}
               <div className="flex items-center gap-3">
-                <div className="flex-1 h-1.5 rounded-full overflow-hidden" style={{ background: 'var(--border)' }}>
-                  <div className="h-full rounded-full" style={{ width: `${analysis.healthStatus.score}%`, background: hColor }} />
-                </div>
-                <span className="text-xs font-bold flex-shrink-0" style={{ color: hColor, fontFamily: 'Syne, sans-serif' }}>
+                 <Progress value={analysis.healthStatus.score} className="h-1.5 flex-1">
+                   <ProgressTrack className="bg-border h-1.5 rounded-full overflow-hidden w-full relative">
+                      <ProgressIndicator
+                        className="h-full rounded-full"
+                        style={{ background: hColor, width: `${analysis.healthStatus.score}%` }}
+                      />
+                   </ProgressTrack>
+                 </Progress>
+                <span className="text-xs font-bold flex-shrink-0 font-syne" style={{ color: hColor }}>
                   {analysis.healthStatus.score}/100
                 </span>
-                <span className="text-xs px-1.5 py-0.5 rounded" style={{ background: hColor + '20', color: hColor }}>
+                <Badge variant="outline" className="text-xs px-1.5 py-0.5 rounded uppercase font-syne border-none" style={{ background: hColor + '20', color: hColor }}>
                   {analysis.healthStatus.overall}
-                </span>
+                </Badge>
               </div>
             </div>
           </div>
 
           {/* Summary */}
           <div className="px-4 pb-4">
-            <p className="text-xs" style={{ color: 'var(--text-muted)', lineHeight: 1.6, fontStyle: 'italic' }}>
+            <p className="text-xs text-muted-foreground italic leading-relaxed">
               {analysis.summary}
             </p>
           </div>
 
           {/* Footer strip */}
-          <div className="px-4 py-2 flex justify-between" style={{ background: 'rgba(0,0,0,0.3)', borderTop: '1px solid var(--border)' }}>
-            <span className="text-xs" style={{ color: 'var(--text-muted)' }}>🐔 PoultryAI</span>
-            <span className="text-xs" style={{ color: 'var(--text-muted)' }}>{new Date().toLocaleDateString()}</span>
+          <div className="px-4 py-2 flex justify-between border-t border-border bg-black/30">
+            <span className="text-xs text-muted-foreground">🐔 PoultryAI</span>
+            <span className="text-xs text-muted-foreground">{new Date().toLocaleDateString()}</span>
           </div>
         </div>
 
         {/* Actions */}
         <div className="p-5 grid grid-cols-2 gap-3">
-          <button
+          <Button
             onClick={handleDownloadCard}
-            className="flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-semibold transition-all hover:opacity-90"
-            style={{ background: 'linear-gradient(135deg, var(--accent-amber), var(--accent-amber-dim))', color: '#0a0c0f' }}>
+            className="flex items-center justify-center gap-2 bg-gradient-to-br from-[#f5a623] to-[#c47d10] text-[#0a0c0f] hover:opacity-90 font-semibold"
+          >
             <Download size={14} />
             Download PNG
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="outline"
             onClick={handleCopySummary}
-            className="flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-semibold transition-all hover:opacity-80"
-            style={{ background: 'var(--bg-elevated)', border: '1px solid var(--border-accent)', color: 'var(--text-primary)' }}>
-            {copied ? <Check size={14} style={{ color: '#34d399' }} /> : <Copy size={14} />}
+            className="flex items-center justify-center gap-2 bg-muted border-border text-primary hover:bg-muted/80 font-semibold"
+          >
+            {copied ? <Check size={14} className="text-[#34d399]" /> : <Copy size={14} />}
             {copied ? 'Copied!' : 'Copy Text'}
-          </button>
+          </Button>
         </div>
-      </div>
+      </Card>
     </div>
   );
 }

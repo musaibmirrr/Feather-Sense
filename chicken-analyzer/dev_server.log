@@ -1,0 +1,16 @@
+
+> chicken-analyzer@0.1.0 dev
+> next dev
+
+▲ Next.js 16.2.2 (Turbopack)
+- Local:         http://localhost:3000
+- Network:       http://192.168.0.2:3000
+✓ Ready in 566ms
+
+○ Compiling / ...
+ GET / 200 in 4.2s (next.js: 3.9s, application-code: 307ms)
+ GET / 200 in 162ms (next.js: 28ms, application-code: 134ms)
+ GET / 200 in 75ms (next.js: 4ms, application-code: 71ms)
+✓ Compiled in 111ms
+ GET / 200 in 213ms (next.js: 71ms, application-code: 142ms)
+ GET / 200 in 160ms (next.js: 16ms, application-code: 144ms)
