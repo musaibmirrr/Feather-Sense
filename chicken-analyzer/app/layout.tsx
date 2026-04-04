@@ -3,8 +3,8 @@ import "./globals.css";
 import { HistoryProvider } from "@/context/HistoryContext";
 
 export const metadata: Metadata = {
-  title: "PoultryAI — Chicken Vision Analysis",
-  description: "AI-powered chicken identification, breed detection, sex determination, age estimation and health assessment",
+  title: "Feather Sense — AI Poultry Analysis",
+  description: "Feather Sense uses advanced AI vision to analyze chickens from a photo — identifying breed, sex, age, and health status with expert-level precision.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
